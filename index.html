@@ -446,9 +446,12 @@ function setEval(id, campo, valor) {
 }
 // Moodle exporta puntajes de cuestionarios (p. ej. sobre 100) => se convierten con la tabla de porcentajes.
 // Cualquier otra columna con valores entre 0 y 10 (Excel en papel, aunque tenga 6,5) es una nota final ya puesta.
+// Columna del export de calificaciones de Moodle: sufijo "(Real)" / "(Porcentaje)" o prefijo de actividad.
+const esColumnaMoodle = h => /\((real|porcentaje)\)\s*$/i.test(h) || /^(cuestionario|quiz|tarea|assignment|taller|lecci[oó]n|h5p|foro|elemento)\s*:/i.test(h);
 function tipoDeNota(d, h) {
   const nums = d.rows.map(r => parseNota(r[h])).filter(x => x != null);
-  const yaEsNota = nums.length > 0 && nums.every(x => x >= 0 && x <= 10) && !/cuestionario|quiz/i.test(h);
+  if (/\(porcentaje\)\s*$/i.test(h)) return {conv: 'tabla', max: 100};       // Moodle exportado como "75,00 %"
+  const yaEsNota = nums.length > 0 && nums.every(x => x >= 0 && x <= 10) && !esColumnaMoodle(h);
   return {conv: yaEsNota ? 'directa' : 'tabla', max: yaEsNota ? 10 : (nums.length && Math.max(...nums) <= 10 ? 10 : 100)};
 }
 // "Parcial 2", "Segundo parcial", "P2", "2do" -> 2
@@ -466,7 +469,7 @@ function autodetectar(i) {
   const ignorar = new Set([s.keyCol, s.apeCol, s.nomCol]);
   const cand = d.headers.filter(h => !usadas.has(h) && !ignorar.has(h) &&
     !/total del curso|[uú]ltima descarga|institu|departamento/i.test(h) &&
-    /cuestionario|quiz|micro|parcial|recup|evaluaci|nota|examen/i.test(h));
+    (/cuestionario|quiz|micro|parcial|recup|evaluaci|nota|examen/i.test(h) || esColumnaMoodle(h)));
   if (!cand.length) return alert(`No encontré columnas nuevas de evaluaciones en «${s.alias}». Asignalas a mano en la tabla.`);
   const archivoEsParcial = /parcial/i.test(s.alias) && !/micro/i.test(s.alias);
   const info = cand.map(h => {
