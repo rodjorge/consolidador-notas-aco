@@ -18,6 +18,25 @@ body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--gris)
 header{background:var(--azul-osc);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 header h1{font-size:18px;margin:0;font-weight:600}
 header .priv{margin-left:auto;font-size:12px;opacity:.9}
+header{position:relative;padding-right:76px}
+.engranaje{position:absolute;top:50%;right:20px;transform:translateY(-50%);background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;font-size:22px;line-height:1;width:42px;height:42px;padding:0;border-radius:8px}
+.engranaje:hover{background:rgba(255,255,255,.15)}
+/* panel de configuración */
+.fondo-panel{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:20}
+.panel-config{position:fixed;top:0;right:0;height:100vh;width:min(820px,100vw);background:#fff;z-index:21;box-shadow:-8px 0 24px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.panel-config[hidden],.fondo-panel[hidden]{display:none}
+.panel-cab{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 20px 8px;border-bottom:1px solid var(--borde)}
+.panel-cab h2{margin:0;font-size:17px;color:var(--azul-osc)}
+.cerrar{border:none;font-size:18px;padding:4px 10px;color:#475467}
+.pestanas{display:flex;gap:4px;padding:0 20px;border-bottom:1px solid var(--borde)}
+.pestanas button{border:none;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;color:#475467;background:none;font-weight:600}
+.pestanas button.activa{color:var(--azul);border-bottom-color:var(--azul)}
+.panel-cuerpo{overflow:auto;padding:14px 20px 24px;flex:1}
+.exportar-principal{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.exportar-principal .prim{font-size:15px;padding:10px 20px}
+.secundarias{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;align-items:center}
+.link{border:none;background:none;color:var(--azul);padding:0;text-decoration:underline;cursor:pointer;font-size:13px}
+.link:disabled{color:#98a2b3;text-decoration:none}
 main{max-width:1250px;margin:0 auto;padding:16px}
 section.card{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:16px 18px;margin-bottom:14px}
 section.card h2{font-size:15px;margin:0 0 10px;color:var(--azul-osc)}
@@ -85,7 +104,33 @@ code{background:#eef1f8;padding:0 4px;border-radius:3px}
 <header>
   <h1>Consolidador de notas · Arquitectura de Computadoras</h1>
   <span class="priv">🔒 Todo se procesa en este navegador: los archivos no se suben a ningún servidor.</span>
+  <button class="engranaje" onclick="abrirConfig()" title="Configuración: reglas y opciones de exportación" aria-label="Configuración">⚙</button>
 </header>
+
+<!-- Panel de configuración (se abre con el engranaje) -->
+<div id="fondoConfig" class="fondo-panel" hidden onclick="cerrarConfig()"></div>
+<aside id="panelConfig" class="panel-config" hidden aria-label="Configuración">
+  <div class="panel-cab">
+    <div>
+      <h2>⚙ Configuración</h2>
+      <div class="muted" id="panelComision"></div>
+    </div>
+    <button class="cerrar" onclick="cerrarConfig()" title="Cerrar (Esc)" aria-label="Cerrar">✕</button>
+  </div>
+  <nav class="pestanas">
+    <button id="tab-reglas" class="activa" onclick="pestana('reglas')">Reglas de la cátedra</button>
+    <button id="tab-exportacion" onclick="pestana('exportacion')">Opciones de exportación</button>
+  </nav>
+  <div class="panel-cuerpo">
+    <div id="pane-reglas">
+      <div id="reglas" class="grid"></div>
+    </div>
+    <div id="pane-exportacion" hidden>
+      <div class="info">Definí cómo sale la <b>planilla para el sistema</b>: qué columnas lleva, en qué orden, con qué título y en qué formato. El detalle para docentes siempre incluye todo.</div>
+      <div id="exportOpciones"></div>
+    </div>
+  </div>
+</aside>
 <main>
 
 <section class="card">
@@ -120,18 +165,12 @@ code{background:#eef1f8;padding:0 4px;border-radius:3px}
 </section>
 
 <section class="card">
-  <h2><span class="num">4</span>Reglas de la condición académica</h2>
-  <div class="info">Los valores iniciales son los de la cátedra. Si una comisión necesita otros, cambialos acá: quedan guardados con esa comisión.</div>
-  <div id="reglas" class="grid"></div>
-</section>
-
-<section class="card">
-  <h2><span class="num">5</span>Resultados</h2>
+  <h2><span class="num">4</span>Resultados</h2>
   <div id="resultados"><div class="muted">Cargá al menos un archivo para ver los resultados.</div></div>
 </section>
 
 <section class="card">
-  <h2><span class="num">6</span>Exportar</h2>
+  <h2><span class="num">5</span>Exportar</h2>
   <div id="exportar"></div>
 </section>
 
@@ -731,7 +770,7 @@ function calcular() {
 function catalogo() {
   const c = [['legajo', 'Legajo'], ['apellido', 'Apellido'], ['nombre', 'Nombre'], ['comision', 'Comisión']];
   cfg.evals.forEach(e => c.push(['ev:' + e.id, e.nombre]));
-  cfg.evals.filter(e => e.conv !== 'directa').forEach(e => c.push(['pc:' + e.id, `${e.nombre} (%)`]));
+  cfg.evals.filter(e => e.col && e.conv !== 'directa').forEach(e => c.push(['pc:' + e.id, `${e.nombre} (%)`]));
   const recuperados = new Set(cfg.evals.filter(e => e.tipo === 'recuperatorio').map(e => e.recuperaDe));
   cfg.evals.filter(e => e.tipo === 'parcial' && recuperados.has(e.id)).forEach(p => c.push(['pf:' + p.id, `${p.nombre} (con recup.)`]));
   c.push(['promMicros', 'Promedio micros'], ['microsAprob', 'Micros aprobadas'], ['pctMicros', '% micros aprobadas'],
@@ -806,31 +845,59 @@ function setExportCol(accion, id, extra) {
   if (accion === 'renombrar') { if (extra.trim()) cfg.exportNombres[id] = extra.trim(); else delete cfg.exportNombres[id]; }
   guardar(); renderExport();
 }
+// Sección 5: un botón principal (un solo Excel con todo) y las descargas individuales como opciones secundarias.
 function renderExport() {
   const cat = catalogo(), ids = new Set(cat.map(c => c[0]));
   cfg.exportCols = cfg.exportCols.filter(id => ids.has(id));
-  const disp = cat.filter(c => !cfg.exportCols.includes(c[0]));
   const hay = resultado.alumnos.length > 0;
+  const cols = cfg.exportCols.map(nombreCol).join(', ') || '(ninguna)';
   $('#exportar').innerHTML = `
-  <div class="grid">
+    <div class="exportar-principal">
+      <button class="prim" onclick="exportar('ambos')" ${hay ? '' : 'disabled'}>⬇ Exportar planilla</button>
+      <span class="muted">Un solo Excel con dos partes: la hoja <b>Para el sistema</b> y el <b>detalle para docentes</b> (todas las notas, reglas usadas y avisos).</span>
+    </div>
+    <div class="secundarias" style="margin-top:10px">
+      <span class="muted">Por separado:</span>
+      <button class="link" onclick="exportar('sistema')" ${hay ? '' : 'disabled'}>sólo planilla para el sistema (.${cfg.formatoSistema})</button>
+      <button class="link" onclick="exportar('detalle')" ${hay ? '' : 'disabled'}>sólo detalle para docentes (.xlsx)</button>
+    </div>
+    <div class="muted" style="margin-top:10px">Columnas de la planilla para el sistema: ${esc(cols)} ·
+      <button class="link" onclick="abrirConfig('exportacion')">cambiar en ⚙ Opciones de exportación</button></div>
+    ${hay ? '' : '<div class="muted" style="margin-top:6px">Cargá los archivos para poder exportar.</div>'}`;
+  renderExportOpciones();
+}
+// Panel ⚙ → Opciones de exportación: columnas, orden, títulos y formato de la planilla para el sistema.
+function renderExportOpciones() {
+  const cat = catalogo();
+  const disp = cat.filter(c => !cfg.exportCols.includes(c[0]));
+  $('#exportOpciones').innerHTML = `
     <fieldset><legend>Planilla para el sistema</legend>
-      <div class="muted">Elegí las columnas, su orden y el título que pide el sistema.</div>
+      <div class="muted">Columnas en el orden en que salen. El texto de cada casilla es el título que lleva la columna en el archivo.</div>
       <ul class="cols">${cfg.exportCols.map(id => `<li>
-        <button class="mini" onclick="setExportCol('subir','${id}')">↑</button><button class="mini" onclick="setExportCol('bajar','${id}')">↓</button>
+        <button class="mini" onclick="setExportCol('subir','${id}')" title="Subir">↑</button><button class="mini" onclick="setExportCol('bajar','${id}')" title="Bajar">↓</button>
         <input type="text" value="${esc(nombreCol(id))}" title="Título de la columna en el archivo" onchange="setExportCol('renombrar','${id}',this.value)">
         <span class="muted">${esc((cat.find(c => c[0] === id) || ['', ''])[1])}</span>
-        <button class="mini danger" onclick="setExportCol('quitar','${id}')">✕</button></li>`).join('')}</ul>
-      <div class="row"><select onchange="setExportCol('agregar',this.value)">${opciones(disp, '', '+ agregar columna…')}</select>
-        <label>Formato: <select onchange="cfg.formatoSistema=this.value;guardar()">${opciones([['xlsx', 'Excel (.xlsx)'], ['csv', 'CSV separado por ;']], cfg.formatoSistema, null)}</select></label></div>
-    </fieldset>
-    <fieldset><legend>Descargar</legend>
-      <div class="row"><button class="prim" onclick="exportar('sistema')" ${hay ? '' : 'disabled'}>Planilla para el sistema</button></div>
-      <div class="row"><button class="prim" onclick="exportar('detalle')" ${hay ? '' : 'disabled'}>Detalle para docentes</button>
-        <span class="muted">todas las notas, condición, observaciones, avisos y reglas usadas</span></div>
-      <div class="row"><button onclick="exportar('ambos')" ${hay ? '' : 'disabled'}>Un solo Excel con todo</button></div>
-    </fieldset>
-  </div>`;
+        <button class="mini danger" onclick="setExportCol('quitar','${id}')" title="Quitar">✕</button></li>`).join('') || '<li class="muted">Sin columnas: agregá al menos una.</li>'}</ul>
+      <div class="row"><select onchange="setExportCol('agregar',this.value)">${opciones(disp, '', '+ agregar columna…')}</select></div>
+      <div class="row"><label>Formato del archivo: <select onchange="cfg.formatoSistema=this.value;guardar();renderExport()">${opciones([['xlsx', 'Excel (.xlsx)'], ['csv', 'CSV separado por ;']], cfg.formatoSistema, null)}</select></label>
+        <span class="muted">(se usa al bajar sólo la planilla para el sistema)</span></div>
+    </fieldset>`;
 }
+
+/* ====================== panel de configuración ====================== */
+function abrirConfig(cual = 'reglas') {
+  $('#panelComision').textContent = cfg.comision ? `Comisión ${cfg.comision} · los cambios se guardan solos` : 'Comisión sin nombre: poné un nombre en la sección 1 para que se guarde';
+  $('#fondoConfig').hidden = false; $('#panelConfig').hidden = false;
+  pestana(cual);
+}
+function cerrarConfig() { $('#fondoConfig').hidden = true; $('#panelConfig').hidden = true; }
+function pestana(cual) {
+  ['reglas', 'exportacion'].forEach(p => {
+    $('#pane-' + p).hidden = p !== cual;
+    $('#tab-' + p).classList.toggle('activa', p === cual);
+  });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#panelConfig').hidden) cerrarConfig(); });
 function hojaNotas(cols, alumnos, titulosSistema = true) {
   const titulo = id => titulosSistema ? nombreCol(id) : (catalogo().find(c => c[0] === id) || [id, id])[1];
   const aoa = [cols.map(titulo)];

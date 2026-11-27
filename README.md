@@ -18,14 +18,14 @@ Página para unir las notas de **Moodle** (microevaluaciones, parciales) con las
 1. **Comisión:** escribí el nombre (por ej. `1K1`). La configuración se guarda sola. Con *Duplicar* la copiás para otra comisión, y con *Exportar/Importar configuración* (.json) la compartís con otros docentes.
 2. **Archivos:** vienen tres por defecto, *Microevaluaciones*, *Parcial 1* y *Parcial 2*, cada uno con su color; se pueden renombrar, quitar o agregar más. Cargá el export de Moodle (*Calificaciones → Exportar → Hoja de cálculo Excel*) y los Excel de los exámenes en papel. En cada uno indicá la columna del **legajo** (con ella se cruzan los archivos) y la del **apellido y nombre**, que pueden estar juntos o en dos columnas. El legajo se cruza aunque esté escrito con punto, coma o espacios.
 3. **Evaluaciones:** configurá la **cantidad de microevaluaciones** (varía por curso) y la **cantidad de parciales** (en la cátedra, 2). Cada parcial tiene un **recuperatorio opcional**: el estudiante puede recuperar ambos parciales, uno o ninguno. Para cada fila elegí de qué archivo y qué columna sale la nota; la fila toma el color de su archivo. *Autodetectar* asigna solas las columnas que reconoce. El tipo de nota de cada una puede ser:
-   - *Nota Moodle*: puntaje de un cuestionario (sobre 100, 10, etc.); se pasa a porcentaje y de ahí a nota con la escala.
+   - *Nota Moodle*: puntaje de una actividad de Moodle (cuestionario, tarea, etc., sobre 100, 10, …); se pasa a porcentaje y de ahí a nota con la escala.
    - *Nota final*: la nota ya está puesta (por ejemplo, en el Excel del examen en papel) y se usa tal cual, sin convertir.
-4. **Reglas:** vienen cargadas las de la cátedra (ver abajo). Se pueden cambiar por comisión.
-5. **Resultados:** muestra cuántos estudiantes quedan en cada condición, una observación por estudiante y avisos para revisar (por ejemplo, estudiantes que faltan en algún archivo o legajos mal cargados).
-6. **Exportar:**
-   - *Planilla para el sistema*: con las columnas, el orden y los títulos que elijas; en .xlsx o .csv.
-   - *Detalle para docentes*: todas las notas, más las reglas usadas y los avisos.
-   - *Un solo Excel con todo*: ambas cosas en el mismo archivo.
+4. **Resultados:** muestra cuántos estudiantes quedan en cada condición, una observación por estudiante y avisos para revisar (por ejemplo, estudiantes que faltan en algún archivo o legajos mal cargados).
+5. **Exportar:** el botón **Exportar planilla** baja un solo Excel con la hoja *Para el sistema* y el *detalle para docentes* (todas las notas, reglas usadas y avisos). También se puede bajar cada parte por separado.
+
+**Configuración (⚙, arriba a la derecha):** abre un panel con dos pestañas, que se guardan con cada comisión:
+- *Reglas de la cátedra*: escala de notas, notas mínimas, recuperatorios, micros y nombres de las condiciones. Vienen cargadas las de la cátedra (ver abajo).
+- *Opciones de exportación*: columnas de la planilla para el sistema, su orden, el título de cada una y el formato (.xlsx o .csv).
 
 ## Reglas de la cátedra (valores por defecto)
 
